@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Doodh Diary — Daily Milk Tracker</title>
+  <meta name="description" content="Simple daily milk packet counter and monthly bill calculator. Works offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Doodh Diary">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2h8"/>
+            <path d="M9 2v3l-3 5.5V19a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-8.5L15 5V2"/>
+            <path d="M6 13h12"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1 id="appTitle">Doodh Diary</h1>
+          <span id="offlineBadge" class="offline-badge" hidden>Offline</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="langToggle" class="pill-btn" aria-label="Switch language">हि</button>
+        <button type="button" id="openSettingsBtn" class="icon-btn" aria-label="Settings">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Monthly Summary Hero Card -->
+      <section class="card summary-card" aria-label="Monthly Summary">
+        <div class="month-nav">
+          <button type="button" id="prevMonthBtn" class="nav-btn" aria-label="Previous month">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button type="button" id="jumpTodayBtn" class="month-label-btn">
+            <span id="monthLabel">December 2026</span>
+          </button>
+          <button type="button" id="nextMonthBtn" class="nav-btn" aria-label="Next month">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+
+        <div class="summary-hero">
+          <div class="total-amount-wrap">
+            <span id="totalBillLabel" class="summary-caption">Month Bill</span>
+            <div id="monthTotalAmount" class="total-amount">₹0</div>
+          </div>
+          <div class="summary-stats">
+            <div class="stat-box">
+              <span id="monthTotalPackets" class="stat-value">0</span>
+              <span id="statPacketsLabel" class="stat-label">Packets</span>
+            </div>
+            <div class="stat-box">
+              <span id="monthTotalDays" class="stat-value">0</span>
+              <span id="statDaysLabel" class="stat-label">Days</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="summary-actions">
+          <button type="button" id="openBillBtn" class="btn btn-light">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span id="billBtnText">Bill &amp; Share</span>
+          </button>
+          <button type="button" id="togglePaidBtn" class="btn btn-outline-light" aria-pressed="false">
+            <span id="paidBtnText">Mark Paid</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Today's Quick Entry Card -->
+      <section class="card today-card" id="todayCard" aria-labelledby="todayHeading">
+        <div class="section-head">
+          <div>
+            <h2 id="todayHeading">Today</h2>
+            <p id="todayDateLabel" class="muted-sub">Fri, 25 Dec</p>
+          </div>
+          <span id="todayStatusBadge" class="status-badge is-pending">Not saved</span>
+        </div>
+
+        <div id="todayItemsContainer" class="item-rows"></div>
+
+        <div class="quick-chips" id="todayQuickChips" role="group" aria-label="Quick quantity buttons"></div>
+
+        <button type="button" id="saveTodayBtn" class="btn btn-primary btn-block">
+          Save Today
+        </button>
+      </section>
+
+      <!-- Calendar Card -->
+      <section class="card calendar-card" aria-labelledby="calendarHeading">
+        <div class="section-head calendar-head">
+          <h2 id="calendarHeading">Monthly Register</h2>
+          <span class="hint-text" id="calendarHint">Tap any date to edit</span>
+        </div>
+
+        <div class="weekdays" id="weekdayRow" aria-hidden="true"></div>
+        <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Daily milk entries"></div>
+
+        <div class="legend" aria-hidden="true">
+          <span class="legend-item"><i class="dot dot-filled"></i><span id="legendMilk">Taken</span></span>
+          <span class="legend-item"><i class="dot dot-zero"></i><span id="legendZero">0 / Skip</span></span>
+          <span class="legend-item"><i class="dot dot-empty"></i><span id="legendEmpty">Empty</span></span>
+          <span class="legend-item"><i class="dot dot-note"></i><span id="legendNote">Note / Rate</span></span>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p id="footerText">Saved safely on this phone • Works offline</p>
+    </footer>
+  </div>
+
+  <!-- Edit Day Dialog -->
+  <dialog id="dayDialog" class="modal" aria-labelledby="dayDialogTitle">
+    <form method="dialog" class="modal-surface" id="dayForm">
+      <div class="modal-head">
+        <div>
+          <h3 id="dayDialogTitle">Edit Day</h3>
+          <p id="dayDialogSubtitle" class="muted-sub"></p>
+        </div>
+        <button type="button" class="icon-btn close-dialog" data-close="dayDialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="dayItemsContainer" class="item-rows"></div>
+
+        <details class="rate-details" id="dayRateDetails">
+          <summary id="dayRateSummary">Different rate for this day?</summary>
+          <div id="dayRateOverrides" class="rate-override-list"></div>
+        </details>
+
+        <label class="field">
+          <span class="field-label" id="dayNoteLabel">Note (optional)</span>
+          <input type="text" id="dayNoteInput" class="text-input" maxlength="80" placeholder="e.g., Guests came, out of town">
+        </label>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="clearDayBtn" class="btn btn-danger-ghost">Clear</button>
+        <div class="foot-right">
+          <button type="button" class="btn btn-ghost" data-close="dayDialog" id="dayCancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="daySaveBtn">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Monthly Bill & Share Dialog -->
+  <dialog id="billDialog" class="modal" aria-labelledby="billDialogTitle">
+    <div class="modal-surface">
+      <div class="modal-head">
+        <div>
+          <h3 id="billDialogTitle">Monthly Bill</h3>
+          <p id="billDialogSubtitle" class="muted-sub"></p>
+        </div>
+        <button type="button" class="icon-btn close-dialog" data-close="billDialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="billReceipt" class="receipt-box"></div>
+
+        <div class="bill-actions-grid">
+          <button type="button" id="whatsappShareBtn" class="btn btn-whatsapp btn-block">
+            <span id="whatsappBtnText">Send on WhatsApp</span>
+          </button>
+          <div class="two-col">
+            <button type="button" id="copyBillBtn" class="btn btn-secondary">
+              <span id="copyBtnText">Copy Bill</span>
+            </button>
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary">
+              <span id="csvBtnText">Export CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" id="billPaidToggleBtn" class="btn btn-outline-teal"></button>
+        <button type="button" class="btn btn-ghost" data-close="billDialog" id="billCloseBtn">Done</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Settings Dialog -->
+  <dialog id="settingsDialog" class="modal" aria-labelledby="settingsDialogTitle">
+    <div class="modal-surface">
+      <div class="modal-head">
+        <h3 id="settingsDialogTitle">Settings</h3>
+        <button type="button" class="icon-btn close-dialog" data-close="settingsDialog" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body settings-body">
+        <div class="settings-section">
+          <div class="settings-section-head">
+            <h4 id="settingsMilkHeading">Milk Price &amp; Usual Count</h4>
+            <p class="helper-text" id="settingsPriceHint">Changing the price only affects new days saved after today. Past bills stay unchanged.</p>
+          </div>
+          <div id="settingsItemsList" class="settings-items-list"></div>
+          <button type="button" id="addMilkTypeBtn" class="btn btn-secondary btn-block">
+            + Add another milk type
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <h4 id="settingsPrefsHeading">Preferences</h4>
+          <label class="field">
+            <span class="field-label" id="vendorNameLabel">Milkman / Dairy name (optional)</span>
+            <input type="text" id="vendorNameInput" class="text-input" maxlength="40" placeholder="e.g., Sharma Dairy">
+          </label>
+
+          <div class="field">
+            <span class="field-label" id="stepSizeLabel">Count step</span>
+            <div class="segmented" role="radiogroup" aria-label="Count step">
+              <button type="button" class="seg-btn" data-step="1" id="step1Btn">Full (1)</button>
+              <button type="button" class="seg-btn" data-step="0.5" id="stepHalfBtn">Half (0.5)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="field-label" id="languageSettingLabel">Language</span>
+            <div class="segmented" role="radiogroup" aria-label="Language">
+              <button type="button" class="seg-btn" data-lang="en">English</button>
+              <button type="button" class="seg-btn" data-lang="hi">हिन्दी</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section" id="installSection">
+          <h4 id="settingsInstallHeading">Add to Phone Home Screen</h4>
+          <p class="helper-text" id="installHelpText">
+            On Android Chrome: tap menu (⋮) → "Add to Home screen". On iPhone Safari: tap Share → "Add to Home Screen".
+          </p>
+          <button type="button" id="installAppBtn" class="btn btn-outline-teal btn-block" hidden>
+            Install App
+          </button>
+        </div>
+
+        <div class="settings-section">
+          <h4 id="settingsBackupHeading">Backup &amp; Restore</h4>
+          <p class="helper-text" id="backupHelpText">Data stays on this phone. Save a backup before changing phones.</p>
+          <div class="two-col">
+            <button type="button" id="exportBackupBtn" class="btn btn-secondary">Download Backup</button>
+            <label class="btn btn-secondary file-btn" for="importBackupInput" id="importBackupLabel">Restore Backup</label>
+            <input type="file" id="importBackupInput" accept="application/json,.json" hidden>
+          </div>
+          <button type="button" id="resetAllBtn" class="btn btn-danger-ghost btn-block">Erase All Data</button>
+        </div>
+      </div>
+
+      <div class="modal-foot modal-foot-end">
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
